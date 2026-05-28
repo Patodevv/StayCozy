@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayCozy - Meu Perfil</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #fcfbe3; margin: 0; padding: 20px; }
+        .perfil-card { background: #0b2240; color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        .perfil-card h2 { margin-top: 0; color: #1abc9c; }
+        .container-salvos { display: flex; gap: 20px; flex-wrap: wrap; }
+        .card-salvo { background: white; border: 1px solid #ccc; padding: 15px; border-radius: 10px; width: 250px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .btn-comprar { display: block; text-align: center; background-color: #0b2240; color: #1abc9c; padding: 10px; border-radius: 5px; text-decoration: none; font-weight: bold; margin-top: 10px; }
+        .voltar { display: inline-block; margin-top: 20px; color: #0b2240; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="perfil-card">
+        <h2>Painel do Usuário 🦥</h2>
+        <p><strong>Nome:</strong> {{ session.usuario_nome }}</p>
+        <p><strong>E-mail:</strong> {{ session.usuario_email }}</p>
+        <p><strong>Tipo de Conta:</strong> Perfil {{ session.usuario_tipo | upper }}</p>
+    </div>
+
+    <h3>Sua Aba Privada: Imóveis Salvos ⭐</h3>
+    <hr>
+    <br>
+
+    <div class="container-salvos">
+        {% if favoritos %}
+            {% for fav in favoritos %}
+            <div class="card-salvo">
+                <h3>{{ fav.imovel.titulo }}</h3>
+                <p><strong>Localização:</strong> {{ fav.imovel.localizacao }}</p>
+                <p><strong>Preço:</strong> R$ {{ fav.imovel.preco_noite }}/noite</p>
+                <p>{{ fav.imovel.descricao }}</p>
+                <a href="/comprar/{{ fav.imovel.id }}" class="btn-comprar">Comprar/Alugar Agora</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Você ainda não salvou nenhum imóvel na sua aba privada.</p>
+        {% endif %}
+    </div>
+
+    <a href="/dashboard" class="voltar">⬅ Voltar para a Dashboard</a>
+
+</body>
+</html>

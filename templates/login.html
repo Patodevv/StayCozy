@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayCozy - Login</title>
+</head>
+<body>
+
+    <h2>Entrar no StayCozy 🦥</h2>
+    <p>Bem-vindo de volta!</p>
+    <hr>
+
+    <form action="/login" method="POST">
+        
+        <div>
+            <label for="email">E-mail:</label><br>
+            <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com">
+        </div>
+        <br>
+
+        <div>
+            <label for="senha">Senha:</label><br>
+            <input type="password" id="senha" name="senha" required placeholder="Digite sua senha">
+        </div>
+        <br>
+
+        <button type="submit">Entrar</button>
+    </form>
+
+    <br>
+    <p>Não tem uma conta? <a href="/cadastro">Cadastre-se aqui</a></p>
+    <p><a href="/dashboard">Voltar para a Dashboard</a></p>
+
+</body>
+</html>

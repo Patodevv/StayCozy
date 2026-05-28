@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayCozy - Meu Perfil</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #fcfbe3; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        .perfil-container { 
+            background: #0b2240; 
+            color: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .avatar-box {
+            text-align: center;
+        }
+        .avatar-box img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #1abc9c;
+            background-color: #555;
+        }
+        .info-box h2 { 
+            margin: 0 0 10px 0; 
+            color: #1abc9c; 
+        }
+        .info-box p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+        .form-foto {
+            margin-top: 8px;
+        }
+        .form-foto input[type="file"] {
+            display: none;
+        }
+        .label-upload {
+            background: #1abc9c;
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-salvar-foto {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        .container-salvos { 
+            display: flex; 
+            gap: 20px; 
+            flex-wrap: wrap; 
+            margin-top: 20px;
+        }
+        .card-salvo { 
+            background: white; 
+            border: 1px solid #ccc; 
+            padding: 15px; 
+            border-radius: 10px; 
+            width: 250px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+        }
+        .btn-comprar { 
+            display: block; 
+            text-align: center; 
+            background-color: #0b2240; 
+            color: #1abc9c; 
+            padding: 10px; 
+            border-radius: 5px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            margin-top: 10px; 
+        }
+        .voltar { 
+            display: inline-block; 
+            margin-top: 25px; 
+            color: #0b2240; 
+            text-decoration: none; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="perfil-container">
+        <div class="avatar-box">
+            <img src="{{ url_for('static', filename=usuario.foto_perfil) }}" alt="Foto de Perfil">
+            
+            <form action="/perfil/editar" method="POST" enctype="multipart/form-data" class="form-foto">
+                <label for="foto_perfil" class="label-upload">Alterar Foto</label>
+                <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*" required onchange="document.getElementById('submit-foto').style.display='inline-block'">
+                <button type="submit" id="submit-foto" class="btn-salvar-foto" style="display: none;">Salvar</button>
+            </form>
+        </div>
+        
+        <div class="info-box">
+            <h2>{{ usuario.nome }} 🦥</h2>
+            <p><strong>E-mail:</strong> {{ usuario.email }}</p>
+            <p><strong>Nível da Conta:</strong> Conta {{ usuario.tipo | upper }}</p>
+        </div>
+    </div>
+
+    <h3>Sua Aba Privada: Imóveis Salvos ⭐</h3>
+    <hr>
+
+    <div class="container-salvos">
+        {% if favoritos %}
+            {% for fav in favoritos %}
+            <div class="card-salvo">
+                <h3>{{ fav.imovel.titulo }}</h3>
+                <p><strong>Localização:</strong> {{ fav.imovel.localizacao }}</p>
+                <p><strong>Preço:</strong> R$ {{ fav.imovel.preco_noite }}/noite</p>
+                <p>{{ fav.imovel.descricao }}</p>
+                <a href="/comprar/{{ fav.imovel.id }}" class="btn-comprar">Comprar/Alugar Agora</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="margin-left: 5px; color: #555;">Você ainda não possui imóveis salvos na sua lista privada.</p>
+        {% endif %}
+    </div>
+
+    <a href="/dashboard" class="voltar">⬅ Voltar para a Dashboard</a>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayCozy - Cadastro</title>
+</head>
+<body>
+
+    <h2>Criar Conta no StayCozy 🦥</h2>
+    <p>Conforto para ficar.</p>
+    <hr>
+
+    <form action="/cadastro" method="POST">
+        
+        <div>
+            <label for="nome">Nome Completo:</label><br>
+            <input type="text" id="nome" name="nome" required placeholder="Digite seu nome">
+        </div>
+        <br>
+
+        <div>
+            <label for="email">E-mail:</label><br>
+            <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com">
+        </div>
+        <br>
+
+        <div>
+            <label for="senha">Senha:</label><br>
+            <input type="password" id="senha" name="senha" required placeholder="Crie uma senha segura">
+        </div>
+        <br>
+
+        <div>
+            <label for="tipo">Tipo de Perfil:</label><br>
+            <select id="tipo" name="tipo">
+                <option value="cliente">Quero Alugar (Cliente)</option>
+                <option value="anfitriao">Quero Anunciar (Anfitrião)</option>
+            </select>
+        </div>
+        <br>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <br>
+    <p>Já tem uma conta? <a href="/login">Faça login aqui</a></p>
+    <p><a href="/dashboard">Voltar para a Dashboard</a></p>
+
+</body>
+</html>
