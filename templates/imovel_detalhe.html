@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% block title %}{{ imovel.titulo }}{% endblock %}
+
+{% block content %}
+<main class="detail-page">
+
+  <!-- GALERIA -->
+  {% set all_images = ([imovel.imagem_url] if imovel.imagem_url else []) + (imagens_extras or []) %}
+  <div class="gallery-wrap">
+    <button class="gallery-prev" id="prevBtn">&#8249;</button>
+    <img class="gallery-main" id="mainPhoto"
+      src="{% if all_images %}{{ url_for('static', filename=all_images[0]) }}{% else %}{{ url_for('static', filename='img/default_imovel.jpg') }}{% endif %}"
+      alt="{{ imovel.titulo }}"
+      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_imovel.jpg') }}'">
+    <button class="gallery-next" id="nextBtn">&#8250;</button>
+    <div class="gallery-counter"><span id="photoIndex">1</span> / <span id="photoTotal">{{ all_images|length if all_images else 1 }}</span></div>
+  </div>
+
+  <div class="gallery-thumbs" id="galleryThumbs"></div>
+
+  <!-- LAYOUT: info + reserva -->
+  <div class="detail-layout">
+
+    <!-- INFORMAÇÕES -->
+    <div class="detail-main">
+
+      <div class="detail-eyebrow">
+        {% if imovel.status == 'available' %}
+        <span class="badge badge-available"><span class="badge-dot"></span> Disponível</span>
+        {% elif imovel.status == 'rented' %}
+        <span class="badge" style="background:#fff3e0;color:#e65100"><span class="badge-dot" style="background:#e65100"></span> Alugado</span>
+        {% else %}
+        <span class="badge" style="background:#f5f5f5;color:#757575"><span class="badge-dot" style="background:#757575"></span> Indisponível</span>
+        {% endif %}
+
+        {% if media > 0 %}
+        <div class="rating-row">
+          <span class="stars">{% for i in range(media|int) %}★{% endfor %}{% for i in range(5 - media|int) %}☆{% endfor %}</span>
+          <strong>{{ media }}</strong>
+          <span style="color:#888">({{ avaliacoes|length }} avaliações)</span>
+        </div>
+        {% endif %}
+
+        <!-- AÇÕES DO DONO -->
+        {% if is_dono %}
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <a href="{{ url_for('editar_imovel', imovel_id=imovel.id) }}"
+             style="font-size:13px;padding:6px 14px;background:#113360;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">
+            ✏️ Editar
+          </a>
+          <form method="POST" action="{{ url_for('apagar_imovel', imovel_id=imovel.id) }}"
+                onsubmit="return confirm('Tem certeza que deseja apagar este imóvel? Esta ação não pode ser desfeita.')">
+            <button type="submit"
+                    style="font-size:13px;padding:6px 14px;background:#c0392b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600">
+              🗑️ Apagar
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+
+      <h1 class="detail-title">{{ imovel.titulo }}</h1>
+      <div class="detail-location">📍 {{ imovel.localizacao }}</div>
+
+      <div class="detail-meta">
+        {% if imovel.hospedes %}<div class="meta-item">👥 Até {{ imovel.hospedes }} hóspedes</div>{% endif %}
+        {% if imovel.quartos %}<div class="meta-item">🛏️ {{ imovel.quartos }} quarto{{ 's' if imovel.quartos != 1 }}</div>{% endif %}
+        {% if imovel.banheiros %}<div class="meta-item">🚿 {{ imovel.banheiros }} banheiro{{ 's' if imovel.banheiros != 1 }}</div>{% endif %}
+        {% if imovel.tipo %}<div class="meta-item">🏡 {{ imovel.tipo }}</div>{% endif %}
+      </div>
+
+      <p class="detail-description">{{ imovel.descricao or 'Sem descrição disponível.' }}</p>
+
+      {% if comodidades %}
+      <p style="font-size:13px;font-weight:bold;color:#122f51;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">✨ Comodidades</p>
+      <div class="amenity-chips">
+        {% set emoji_map = {
+          'Wi-Fi': '📶',
+          'Ar-condicionado': '❄️',
+          'Estacionamento': '🅿️',
+          'Piscina': '🏊',
+          'Aceita Pets': '🐾',
+          'Cozinha completa': '🍳',
+          'Lareira': '🔥',
+          'TV': '📺',
+          'Acessível': '♿',
+          'Lavanderia': '🧺',
+          'Cofre': '🔒',
+          'Área externa': '🌿'
+        } %}
+        {% for c in comodidades %}
+        <span class="chip">{{ emoji_map.get(c, '✓') }} {{ c }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <hr class="divider">
+
+      <!-- ANFITRIÃO -->
+      {% if anfitriao %}
+      <p style="font-size:13px;font-weight:bold;color:#122f51;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">🏠 Sobre o anfitrião</p>
+      <div class="host-card">
+        <img src="{{ url_for('static', filename=anfitriao.foto_perfil) }}"
+             alt="{{ anfitriao.nome }}" class="host-avatar"
+             onerror="this.src='https://i.pravatar.cc/120?u={{ anfitriao.id }}'">
+        <div>
+          <div class="host-name">{{ anfitriao.nome }}</div>
+          {% if anfitriao.localizacao %}
+          <div class="host-join">📍 {{ anfitriao.localizacao }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <hr class="divider">
+
+      <!-- AVALIAÇÕES -->
+      <p style="font-size:13px;font-weight:bold;color:#122f51;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">💬 Avaliações</p>
+
+      {% if avaliacoes %}
+        {% for av in avaliacoes %}
+        <div style="background:#f9f9f9;border-radius:10px;padding:12px 16px;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <strong style="font-size:14px">{{ av.usuario_nome }}</strong>
+            <span class="stars" style="font-size:13px">
+              {% for i in range(av.nota) %}★{% endfor %}{% for i in range(5 - av.nota) %}☆{% endfor %}
+            </span>
+          </div>
+          {% if av.comentario %}<p style="font-size:13px;color:#555;margin:0">{{ av.comentario }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="font-size:13px;color:#888">Ainda sem avaliações. Seja o primeiro a avaliar!</p>
+      {% endif %}
+
+      <!-- FORM DE AVALIAÇÃO -->
+      {% if session.get('usuario_id') %}
+      <div style="margin-top:16px;background:#f0f4ff;border-radius:12px;padding:16px">
+        <p style="font-weight:bold;font-size:13px;color:#122f51;margin-bottom:10px">✍️ Deixe sua avaliação</p>
+        <form method="POST" action="{{ url_for('avaliar_imovel', imovel_id=imovel.id) }}">
+          <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+            <label style="font-size:13px;color:#555">Nota:</label>
+            <select name="nota" class="form-control" style="width:80px;padding:6px">
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3">3 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1">1 ★</option>
+            </select>
+          </div>
+          <textarea name="comentario" class="form-control" placeholder="Compartilhe sua experiência…" style="height:80px;margin-bottom:10px"></textarea>
+          <button type="submit" class="button" style="font-size:13px;padding:8px 18px">Enviar Avaliação</button>
+        </form>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- CARD DE RESERVA -->
+    <div class="booking-card">
+      <div class="booking-price">
+        <span class="price-amount">R$ {{ "%.0f"|format(imovel.preco_noite) }}</span>
+        <span class="price-unit">/ noite</span>
+      </div>
+
+      {% if imovel.status == 'available' %}
+      <form method="POST" action="{{ url_for('reservar_imovel', imovel_id=imovel.id) }}" id="bookingForm">
+        <div class="date-label">Período da estadia</div>
+        <div class="date-inputs">
+          <div>
+            <div class="date-label">Check-in</div>
+            <input type="date" class="form-control" name="checkin" id="checkin" onchange="calcTotal()">
+          </div>
+          <div>
+            <div class="date-label">Check-out</div>
+            <input type="date" class="form-control" name="checkout" id="checkout" onchange="calcTotal()">
+          </div>
+        </div>
+
+        <div class="guest-row">
+          <label>Hóspedes</label>
+          <button type="button" class="btn-counter" onclick="changeGuests(-1)">−</button>
+          <span class="guest-count-val" id="guestCount">2</span>
+          <button type="button" class="btn-counter" onclick="changeGuests(1)">+</button>
+          <span style="font-size:12px;color:#aaa">máx. {{ imovel.hospedes or 10 }}</span>
+        </div>
+        <input type="hidden" name="hospedes" id="hospedesHidden" value="2">
+        <input type="hidden" name="total" id="totalHidden" value="0">
+
+        <div class="booking-summary" id="bookingSummary" style="display:none">
+          <div class="booking-row"><span id="nightsLabel">–</span><span id="subtotal">–</span></div>
+          <div class="booking-row"><span>Taxa de serviço (12%)</span><span id="fee">–</span></div>
+          <div class="booking-row total"><span>Total</span><span id="totalPrice">–</span></div>
+        </div>
+
+        {% if session.get('usuario_id') %}
+        <button type="submit" class="btn-reservar" id="reservarBtn" onclick="return validateBooking()">Reservar agora</button>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn-reservar" style="display:block;text-align:center;text-decoration:none">Entrar para reservar</a>
+        {% endif %}
+        <p class="booking-note">⚡ Confirmação instantânea · Sem cobrança agora</p>
+      </form>
+      {% else %}
+      <div style="background:#fff3e0;border-radius:10px;padding:16px;text-align:center;margin:16px 0">
+        <p style="color:#e65100;font-weight:bold;margin:0">Este imóvel não está disponível no momento.</p>
+      </div>
+      {% endif %}
+
+      <hr class="divider">
+
+      {% if session.get('usuario_id') %}
+      <a href="{{ url_for('salvar_imovel', imovel_id=imovel.id) }}" class="btn-interesse" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">
+        {{ '❤️ Remover dos favoritos' if is_favorito else '⭐ Salvar nos favoritos' }}
+      </a>
+      {% endif %}
+      <button class="btn-outline-dark" onclick="shareProperty()">🔗 Compartilhar</button>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const photos = [
+    {% if all_images %}
+      {% for img in all_images %}
+      "{{ url_for('static', filename=img) }}"{% if not loop.last %},{% endif %}
+      {% endfor %}
+    {% else %}
+      "{{ url_for('static', filename='img/default_imovel.jpg') }}"
+    {% endif %}
+  ];
+
+  let cur = 0;
+  const mainPhoto  = document.getElementById('mainPhoto');
+  const thumbsEl   = document.getElementById('galleryThumbs');
+  const indexEl    = document.getElementById('photoIndex');
+  document.getElementById('photoTotal').textContent = photos.length;
+
+  photos.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.className = 'gallery-thumb' + (i===0?' active':'');
+    img.src = src; img.alt = 'Foto ' + (i+1);
+    img.onerror = () => img.style.display='none';
+    img.onclick = () => goTo(i);
+    thumbsEl.appendChild(img);
+  });
+
+  function goTo(i) {
+    cur = i;
+    mainPhoto.style.opacity = '0';
+    setTimeout(() => { mainPhoto.src = photos[i]; mainPhoto.style.opacity = '1'; }, 180);
+    document.querySelectorAll('.gallery-thumb').forEach((t,j) => t.classList.toggle('active', j===i));
+    indexEl.textContent = i+1;
+  }
+
+  document.getElementById('prevBtn').onclick = () => goTo((cur-1+photos.length)%photos.length);
+  document.getElementById('nextBtn').onclick = () => goTo((cur+1)%photos.length);
+  document.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft')  goTo((cur-1+photos.length)%photos.length);
+    if (e.key==='ArrowRight') goTo((cur+1)%photos.length);
+  });
+
+  let guests = 2;
+  const maxGuests = {{ imovel.hospedes or 10 }};
+  function changeGuests(d) {
+    guests = Math.min(maxGuests, Math.max(1, guests+d));
+    document.getElementById('guestCount').textContent = guests;
+    document.getElementById('hospedesHidden').value = guests;
+    calcTotal();
+  }
+
+  const PRICE = {{ imovel.preco_noite }}, FEE = 0.12;
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('checkin').min  = today;
+  document.getElementById('checkout').min = today;
+  document.getElementById('checkin').addEventListener('change', function() {
+    document.getElementById('checkout').min = this.value;
+  });
+
+  function calcTotal() {
+    const ci = new Date(document.getElementById('checkin').value);
+    const co = new Date(document.getElementById('checkout').value);
+    const s  = document.getElementById('bookingSummary');
+    if (!ci || !co || co <= ci) { s.style.display='none'; return; }
+    const nights   = Math.round((co-ci)/86400000);
+    const subtotal = nights * PRICE;
+    const fee      = subtotal * FEE;
+    const total    = subtotal + fee;
+    document.getElementById('nightsLabel').textContent = `R$${PRICE.toFixed(0)} × ${nights} noite${nights>1?'s':''}`;
+    document.getElementById('subtotal').textContent    = 'R$' + subtotal.toFixed(2).replace('.',',');
+    document.getElementById('fee').textContent         = 'R$' + fee.toFixed(2).replace('.',',');
+    document.getElementById('totalPrice').textContent  = 'R$' + total.toFixed(2).replace('.',',');
+    document.getElementById('totalHidden').value       = total.toFixed(2);
+    s.style.display = 'block';
+  }
+
+  function validateBooking() {
+    const ci = document.getElementById('checkin').value;
+    const co = document.getElementById('checkout').value;
+    if (!ci || !co || new Date(co) <= new Date(ci)) {
+      showToast('⚠️ Selecione datas válidas de check-in e check-out.');
+      return false;
+    }
+    return true;
+  }
+
+  function shareProperty() {
+    if (navigator.share) {
+      navigator.share({ title: document.title, url: location.href });
+    } else {
+      navigator.clipboard.writeText(location.href);
+      showToast('🔗 Link copiado!');
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+{% endblock %}

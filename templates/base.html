@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StayCozy{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="body">
+
+<nav class="navbar">
+    <img src="{{ url_for('static', filename='img/logo_barra.png') }}" class="img" alt="StayCozy" onerror="this.style.display='none'; this.nextSibling.style.display='block'">
+    <span class="logo-text" style="display:none">StayCozy</span>
+
+    <a class="textnav" href="{{ url_for('dashboard') }}">Página Inicial</a>
+
+    {% if session.get('usuario_tipo') == 'anfitriao' or session.get('usuario_tipo') == 'admin' %}
+    <a class="textnav" href="{{ url_for('publicar') }}">Publicar Imóvel</a>
+    {% else %}
+    <a class="textnav" href="{{ url_for('cadastro') }}">Torne-se Anfitrião</a>
+    {% endif %}
+
+
+    {% if session.get('usuario_id') %}
+        <div>
+            <a href="{{ url_for('logout') }}" class="btn-logout-nav"> Sair </a>
+            <a href="{{ url_for('perfil_consumidor') }}" class="buttonuser" title="{{ session.get('usuario_nome') }}">
+                <img src="{{ url_for('static', filename=session.get('usuario_foto', 'uploads/default_user.jpg')) }}"
+                    alt="{{ session.get('usuario_nome') }}"
+                    style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #fff;">
+            </a>
+        </div>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="btn-login-nav">Cadastro / Login</a>
+    {% endif %}
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="body">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<img src="{{ url_for('static', filename='img/overlay.png') }}" class="overlay" onerror="this.style.display='none'">
+<div class="login">
+    <a href="{{ url_for('dashboard') }}"> <p> << Retornar para a Página Inicial </p> </a>
+    <form class="formulario" method="POST" action="{{ url_for('login') }}">
+        <img src="{{ url_for('static', filename='img/logo_login.png') }}" alt="Logo StayCozy" onerror="this.outerHTML='<h2 style=\'color:#113360;margin-bottom:10px\'>StayCozy</h2>'">
+        <strong><legend style="font-size: 20px;">Faça Login</legend></strong>
+        <br>
+        <input type="email" name="email" placeholder="E-mail" required class="campo">
+        <input type="password" name="senha" placeholder="Senha" required class="campo">
+        <br>
+        <button type="submit" class="button">Entrar</button>
+        <p>Ou realize o <a href="{{ url_for('cadastro') }}">cadastro.</a></p>
+    </form>
+</div>
+
+</body>
+</html>

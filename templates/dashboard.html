@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Página Inicial{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('dashboard') }}" style="display:contents">
+    <br>
+    <div class="barra-pesquisa">
+        <input type="text" name="search" placeholder="Tente: Pacajus..." class="input-pesquisa" value="{{ busca or '' }}">
+        <button type="submit" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#888" viewBox="0 0 16 16">
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+            </svg>
+        </button>
+    </div>
+</form>
+<br>
+{% if busca %}
+<h1 class="destaque">RESULTADOS PARA "{{ busca.upper() }}"</h1>
+{% else %}
+<h1 class="textoprincipal"> IMÓVEIS DISPONÍVEIS </h1>
+{% endif %}
+
+<div class="vitrine-imoveis">
+    {% if imoveis %}
+        {% for imovel in imoveis %}
+        <div class="card-imovel">
+            <a href="{{ url_for('imovel_detalhe', imovel_id=imovel.id) }}" style="text-decoration:none;color:inherit">
+                {% if imovel.imagem_url %}
+                <img src="{{ url_for('static', filename=imovel.imagem_url) }}"
+                     alt="{{ imovel.titulo }}" class="imovel-foto"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_imovel.jpg') }}'">
+                {% else %}
+                <img src="{{ url_for('static', filename='img/default_imovel.jpg') }}"
+                     alt="{{ imovel.titulo }}" class="imovel-foto">
+                {% endif %}
+                <div class="imovel-info">
+                    <h3 class="imovel-nome">{{ imovel.titulo }}</h3>
+                    <p class="imovel-localizacao">📍 {{ imovel.localizacao }}</p>
+                    <p class="imovel-descricao">{{ imovel.descricao[:120] ~ '…' if imovel.descricao and imovel.descricao|length > 120 else imovel.descricao or '' }}</p>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+                        <span style="font-weight:700;color:#fcffd9">R$ {{ "%.0f"|format(imovel.preco_noite) }}<span style="font-weight:400;font-size:12px;color:#fcffd9">/noite</span></span>
+                        {% if imovel.status == 'available' %}
+                        <span style="font-size:11px;background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:20px">● Disponível</span>
+                        {% elif imovel.status == 'rented' %}
+                        <span style="font-size:11px;background:#fff3e0;color:#e65100;padding:3px 8px;border-radius:20px">● Alugado</span>
+                        {% else %}
+                        <span style="font-size:11px;background:#f5f5f5;color:#757575;padding:3px 8px;border-radius:20px">● Indisponível</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            <div style="padding:0 16px 14px;display:flex;gap:8px">
+                <a href="{{ url_for('imovel_detalhe', imovel_id=imovel.id) }}" class="btn-interesse" style="flex:1;text-align:center;text-decoration:none">Ver Detalhes</a>
+                {% if session.get('usuario_id') %}
+                <a href="{{ url_for('salvar_imovel', imovel_id=imovel.id) }}" title="Favoritar" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;text-decoration:none;font-size:16px;color:#113360">⭐</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#888">
+            <div style="font-size:48px;margin-bottom:16px">...</div>
+            <p style="font-size:18px">Nenhum imóvel encontrado{% if busca %} para "{{ busca }}"{% endif %}.</p>
+            {% if busca %}
+            <a href="{{ url_for('dashboard') }}" class="button" style="display:inline-block;margin-top:16px;text-decoration:none">Ver todos os imóveis</a>
+            {% elif session.get('usuario_id') %}
+            <a href="{{ url_for('publicar') }}" class="button" style="display:inline-block;margin-top:16px;text-decoration:none">Publicar primeiro imóvel</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
