@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Editar Imóvel{% endblock %}
+
+{% block content %}
+<main class="publish-page">
+  <h1>Editar Imóvel</h1>
+  <p class="page-sub">Atualize as informações do seu imóvel abaixo.</p>
+
+  <form method="POST" action="{{ url_for('editar_imovel', imovel_id=imovel.id) }}" enctype="multipart/form-data" id="editForm">
+
+    <!-- FOTOS -->
+    <div class="form-card">
+      <div class="form-card-title">📸 Fotos do Imóvel</div>
+
+      {% if imovel.imagem_url %}
+      <div style="margin-bottom:12px">
+        <p style="font-size:13px;color:#555;margin-bottom:8px">Foto atual:</p>
+        <img src="{{ url_for('static', filename=imovel.imagem_url) }}"
+             alt="Foto atual"
+             style="width:180px;height:120px;object-fit:cover;border-radius:10px;border:2px solid #dde"
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_imovel.jpg') }}'">
+        <p style="font-size:12px;color:#aaa;margin-top:6px">Selecione novas fotos abaixo para substituir.</p>
+      </div>
+      {% endif %}
+
+      <div class="photo-upload-zone" id="dropZone" onclick="document.getElementById('photoInput').click()">
+        <input type="file" id="photoInput" name="fotos" accept="image/*" multiple style="display:none">
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-label"><strong>Clique para selecionar</strong> ou arraste as fotos aqui</div>
+        <div class="upload-hint">JPG, PNG, WEBP · até 10 fotos · máx. 10 MB cada</div>
+      </div>
+
+      <div class="photo-preview-grid" id="previewGrid"></div>
+      <p class="photo-count"><span id="photoCountNum">0</span> / 10 fotos selecionadas</p>
+    </div>
+
+    <!-- INFORMAÇÕES BÁSICAS -->
+    <div class="form-card">
+      <div class="form-card-title">📋 Informações Básicas</div>
+
+      <div class="form-group">
+        <label for="titulo">Título do Imóvel *</label>
+        <input type="text" id="titulo" name="titulo" class="form-control"
+               value="{{ imovel.titulo }}" maxlength="150" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipo">Tipo de Imóvel</label>
+          <select id="tipo" name="tipo" class="form-control">
+            <option value="">Selecione…</option>
+            {% for opt in ['Casa','Apartamento','Chalé','Hotel','Pousada','Sítio / Fazenda','Outro'] %}
+            <option {% if imovel.tipo == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="localizacao">Localização *</label>
+          <input type="text" id="localizacao" name="localizacao" class="form-control"
+                 value="{{ imovel.localizacao }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="descricao">Descrição *</label>
+        <textarea id="descricao" name="descricao" class="form-control" required>{{ imovel.descricao or '' }}</textarea>
+      </div>
+    </div>
+
+    <!-- CAPACIDADE E PREÇO -->
+    <div class="form-card">
+      <div class="form-card-title">💰 Capacidade & Preço</div>
+
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="form-group">
+          <label for="hospedes">Hóspedes</label>
+          <input type="number" id="hospedes" name="hospedes" class="form-control"
+                 value="{{ imovel.hospedes }}" min="1" max="50">
+        </div>
+        <div class="form-group">
+          <label for="quartos">Quartos</label>
+          <input type="number" id="quartos" name="quartos" class="form-control"
+                 value="{{ imovel.quartos }}" min="0" max="20">
+        </div>
+        <div class="form-group">
+          <label for="banheiros">Banheiros</label>
+          <input type="number" id="banheiros" name="banheiros" class="form-control"
+                 value="{{ imovel.banheiros }}" min="0" max="20">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="preco">Preço por Noite (R$) *</label>
+        <div class="price-input-wrap">
+          <span class="price-prefix">R$</span>
+          <input type="number" id="preco" name="preco" class="form-control"
+                 value="{{ imovel.preco_noite }}" min="0" step="0.01" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="form-card">
+      <div class="form-card-title">🔖 Status de Disponibilidade</div>
+      <div class="status-selector">
+        <label class="status-pill" data-status="available">
+          <input type="radio" name="status" value="available" {% if imovel.status == 'available' %}checked{% endif %}>
+          <span class="status-dot"></span> Disponível
+        </label>
+        <label class="status-pill" data-status="rented">
+          <input type="radio" name="status" value="rented" {% if imovel.status == 'rented' %}checked{% endif %}>
+          <span class="status-dot"></span> Alugado
+        </label>
+        <label class="status-pill" data-status="unavailable">
+          <input type="radio" name="status" value="unavailable" {% if imovel.status == 'unavailable' %}checked{% endif %}>
+          <span class="status-dot"></span> Indisponível
+        </label>
+        <label class="status-pill" data-status="maintenance">
+          <input type="radio" name="status" value="maintenance" {% if imovel.status == 'maintenance' %}checked{% endif %}>
+          <span class="status-dot"></span> Em Manutenção
+        </label>
+      </div>
+    </div>
+
+    <!-- COMODIDADES -->
+    <div class="form-card">
+      <div class="form-card-title">✨ Comodidades</div>
+      <div class="amenities-grid">
+        {% set todas = ['Wi-Fi','Ar-condicionado','Estacionamento','Piscina','Aceita Pets','Cozinha completa','Lareira','TV','Acessível','Lavanderia','Cofre','Área externa'] %}
+        {% set icons = {'Wi-Fi':'📶','Ar-condicionado':'❄️','Estacionamento':'🅿️','Piscina':'🏊','Aceita Pets':'🐾','Cozinha completa':'🍳','Lareira':'🔥','TV':'📺','Acessível':'♿','Lavanderia':'🧺','Cofre':'🔒','Área externa':'🌿'} %}
+        {% for c in todas %}
+        <label class="amenity-check">
+          <input type="checkbox" name="comodidades" value="{{ c }}"
+                 {% if c in comodidades_atuais %}checked{% endif %}>
+          {{ icons[c] }} {{ c }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- AÇÕES -->
+    <div class="publish-actions">
+      <a href="{{ url_for('imovel_detalhe', imovel_id=imovel.id) }}" class="btn-ghost"
+         style="text-decoration:none;padding:10px 18px;border-radius:8px;border:1px solid #ccc;color:#555;font-size:14px;">← Cancelar</a>
+      <button type="submit" class="btn-primary">💾 Salvar Alterações</button>
+    </div>
+
+  </form>
+</main>
+
+<div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const MAX = 10;
+  let selectedFiles = [];
+
+  const photoInput  = document.getElementById('photoInput');
+  const previewGrid = document.getElementById('previewGrid');
+  const countEl     = document.getElementById('photoCountNum');
+  const dropZone    = document.getElementById('dropZone');
+
+  photoInput.addEventListener('change', e => handleFiles(e.target.files));
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function handleFiles(list) {
+    const remaining = MAX - selectedFiles.length;
+    if (list.length > remaining) showToast('⚠️ Limite de ' + MAX + ' fotos atingido.');
+    Array.from(list).slice(0, remaining).forEach(f => {
+      if (!f.type.startsWith('image/')) return;
+      selectedFiles.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    render();
+    syncInputFiles();
+  }
+
+  function render() {
+    previewGrid.innerHTML = '';
+    countEl.textContent = selectedFiles.length;
+    selectedFiles.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'photo-thumb';
+      d.innerHTML = `<img src="${p.url}" alt="Foto ${i+1}">
+        ${i===0?'<span class="photo-thumb-badge">Capa</span>':''}
+        <button type="button" class="photo-thumb-remove" onclick="removePhoto(${i})">✕</button>`;
+      previewGrid.appendChild(d);
+    });
+  }
+
+  function removePhoto(i) {
+    URL.revokeObjectURL(selectedFiles[i].url);
+    selectedFiles.splice(i, 1);
+    render();
+    syncInputFiles();
+  }
+
+  function syncInputFiles() {
+    const dt = new DataTransfer();
+    selectedFiles.forEach(p => dt.items.add(p.file));
+    photoInput.files = dt.files;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+{% endblock %}

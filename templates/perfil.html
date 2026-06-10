@@ -1,145 +1,272 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StayCozy - Meu Perfil</title>
-    <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            background-color: #fcfbe3; 
-            margin: 0; 
-            padding: 20px; 
-        }
-        .perfil-container { 
-            background: #0b2240; 
-            color: white; 
-            padding: 25px; 
-            border-radius: 12px; 
-            margin-bottom: 30px; 
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-        }
-        .avatar-box {
-            text-align: center;
-        }
-        .avatar-box img {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #1abc9c;
-            background-color: #555;
-        }
-        .info-box h2 { 
-            margin: 0 0 10px 0; 
-            color: #1abc9c; 
-        }
-        .info-box p {
-            margin: 5px 0;
-            font-size: 16px;
-        }
-        .form-foto {
-            margin-top: 8px;
-        }
-        .form-foto input[type="file"] {
-            display: none;
-        }
-        .label-upload {
-            background: #1abc9c;
-            color: white;
-            padding: 4px 8px;
-            font-size: 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .btn-salvar-foto {
-            background: #555;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            font-size: 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-left: 5px;
-        }
-        .container-salvos { 
-            display: flex; 
-            gap: 20px; 
-            flex-wrap: wrap; 
-            margin-top: 20px;
-        }
-        .card-salvo { 
-            background: white; 
-            border: 1px solid #ccc; 
-            padding: 15px; 
-            border-radius: 10px; 
-            width: 250px; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
-        }
-        .btn-comprar { 
-            display: block; 
-            text-align: center; 
-            background-color: #0b2240; 
-            color: #1abc9c; 
-            padding: 10px; 
-            border-radius: 5px; 
-            text-decoration: none; 
-            font-weight: bold; 
-            margin-top: 10px; 
-        }
-        .voltar { 
-            display: inline-block; 
-            margin-top: 25px; 
-            color: #0b2240; 
-            text-decoration: none; 
-            font-weight: bold; 
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}Meu Perfil{% endblock %}
 
-    <div class="perfil-container">
-        <div class="avatar-box">
-            <img src="{{ url_for('static', filename=usuario.foto_perfil) }}" alt="Foto de Perfil">
-            
-            <form action="/perfil/editar" method="POST" enctype="multipart/form-data" class="form-foto">
-                <label for="foto_perfil" class="label-upload">Alterar Foto</label>
-                <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*" required onchange="document.getElementById('submit-foto').style.display='inline-block'">
-                <button type="submit" id="submit-foto" class="btn-salvar-foto" style="display: none;">Salvar</button>
-            </form>
-        </div>
-        
-        <div class="info-box">
-            <h2>{{ usuario.nome }} 🦥</h2>
-            <p><strong>E-mail:</strong> {{ usuario.email }}</p>
-            <p><strong>Nível da Conta:</strong> Conta {{ usuario.tipo | upper }}</p>
-        </div>
-    </div>
+{% block content %}
+<div class="profile-container">
 
-    <h3>Sua Aba Privada: Imóveis Salvos ⭐</h3>
-    <hr>
-
-    <div class="container-salvos">
-        {% if favoritos %}
-            {% for fav in favoritos %}
-            <div class="card-salvo">
-                <h3>{{ fav.imovel.titulo }}</h3>
-                <p><strong>Localização:</strong> {{ fav.imovel.localizacao }}</p>
-                <p><strong>Preço:</strong> R$ {{ fav.imovel.preco_noite }}/noite</p>
-                <p>{{ fav.imovel.descricao }}</p>
-                <a href="/comprar/{{ fav.imovel.id }}" class="btn-comprar">Comprar/Alugar Agora</a>
-            </div>
-            {% endfor %}
-        {% else %}
-            <p style="margin-left: 5px; color: #555;">Você ainda não possui imóveis salvos na sua lista privada.</p>
+  <!-- Cabeçalho -->
+  <div class="profile-header">
+    <div class="profile-info-left">
+      <img src="{{ url_for('static', filename=usuario.foto_perfil) }}"
+           alt="Foto de Perfil" class="avatar-view"
+           onerror="this.src='https://i.pravatar.cc/200?u={{ usuario.id }}'">
+      <div class="user-name-location">
+        <h1 id="display-name">{{ usuario.nome }}</h1>
+        {% if usuario.username %}
+        <div style="font-size:13px;color:#888;margin-bottom:5px">@{{ usuario.username }}</div>
         {% endif %}
+        {% if usuario.localizacao %}
+        <div class="user-location">
+          <span>📍</span>
+          <span>{{ usuario.localizacao }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <button class="button" onclick="openModal()">✏️ Editar Perfil</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="profile-stats">
+    <div class="stat-card">
+      <div class="stat-value">{{ meus_imoveis|length }}</div>
+      <div class="stat-label">Imóveis Publicados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ favoritos|length }}</div>
+      <div class="stat-label">Favoritos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ reservas|length }}</div>
+      <div class="stat-label">Reservas</div>
+    </div>
+  </div>
+
+  <!-- Bio -->
+  <div class="bio-section">
+    <h2>Sobre mim</h2>
+    <p>{{ usuario.bio or 'Você ainda não definiu uma biografia. Clique em Editar Perfil para contar um pouco sobre você!' }}</p>
+  </div>
+
+  <!-- Meus Imóveis -->
+  {% if meus_imoveis %}
+  <div class="properties-section">
+    <h3>🏠 Meus Imóveis Publicados</h3>
+    <div class="fav-grid">
+      {% for imovel in meus_imoveis %}
+      <div class="fav-card">
+        {% if imovel.imagem_url %}
+        <img src="{{ url_for('static', filename=imovel.imagem_url) }}" alt="{{ imovel.titulo }}" class="fav-card-img"
+             onerror="this.outerHTML='<div class=\'fav-card-img\' style=\'background:#113360;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px\'>🏠</div>'">
+        {% else %}
+        <div class="fav-card-img" style="background:#113360;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px">🏠</div>
+        {% endif %}
+        <div class="fav-card-body">
+          <div class="fav-card-title">{{ imovel.titulo }}</div>
+          <div class="fav-card-loc">📍 {{ imovel.localizacao }}</div>
+          <div class="fav-card-price">R$ {{ "%.0f"|format(imovel.preco_noite) }}/noite</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <a href="{{ url_for('imovel_detalhe', imovel_id=imovel.id) }}"
+               style="font-size:12px;color:#113360;text-decoration:underline">Ver publicação →</a>
+            <a href="{{ url_for('editar_imovel', imovel_id=imovel.id) }}"
+               style="font-size:12px;color:#e67e22;text-decoration:underline">✏️ Editar</a>
+            <form method="POST" action="{{ url_for('apagar_imovel', imovel_id=imovel.id) }}"
+                  onsubmit="return confirm('Tem certeza que deseja apagar este imóvel? Esta ação não pode ser desfeita.')">
+              <button type="submit"
+                      style="font-size:12px;color:#c0392b;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline">
+                🗑️ Apagar
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Favoritos -->
+  {% if favoritos %}
+  <div class="properties-section">
+    <h3>⭐ Imóveis Favoritos</h3>
+    <div class="fav-grid">
+      {% for fav in favoritos %}
+      <div class="fav-card">
+        {% if fav.imovel.imagem_url %}
+        <img src="{{ url_for('static', filename=fav.imovel.imagem_url) }}" alt="{{ fav.imovel.titulo }}" class="fav-card-img"
+             onerror="this.outerHTML='<div class=\'fav-card-img\' style=\'background:#113360;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px\'>🏠</div>'">
+        {% else %}
+        <div class="fav-card-img" style="background:#113360;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px">🏠</div>
+        {% endif %}
+        <div class="fav-card-body">
+          <div class="fav-card-title">{{ fav.imovel.titulo }}</div>
+          <div class="fav-card-loc">📍 {{ fav.imovel.localizacao }}</div>
+          <div class="fav-card-price">R$ {{ "%.0f"|format(fav.imovel.preco_noite) }}/noite</div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <a href="{{ url_for('imovel_detalhe', imovel_id=fav.imovel.id) }}"
+               style="font-size:12px;color:#113360;text-decoration:underline">Ver detalhes →</a>
+            <a href="{{ url_for('salvar_imovel', imovel_id=fav.imovel.id) }}"
+               style="font-size:12px;color:#c0392b;text-decoration:underline">Remover</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Reservas -->
+  {% if reservas %}
+  <div class="properties-section">
+    <h3>📅 Minhas Reservas</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      {% for res in reservas %}
+      <div style="background:#f9f9f9;border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <strong>{{ res.imovel.titulo }}</strong>
+          <div style="font-size:13px;color:#555;margin-top:2px">📍 {{ res.imovel.localizacao }}</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">📅 {{ res.checkin }} → {{ res.checkout }} · {{ res.hospedes }} hóspede{{ 's' if res.hospedes != 1 }}</div>
+        </div>
+        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div style="font-weight:700;color:#113360">R$ {{ "%.2f"|format(res.total) }}</div>
+          {% if res.status == 'cancelada' %}
+            <span style="font-size:11px;background:#fdecea;color:#c0392b;padding:3px 8px;border-radius:20px">● cancelada</span>
+          {% elif res.status == 'confirmada' %}
+            <span style="font-size:11px;background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:20px">● confirmada</span>
+          {% else %}
+            <span style="font-size:11px;background:#fff3e0;color:#e65100;padding:3px 8px;border-radius:20px">● {{ res.status }}</span>
+          {% endif %}
+          {% if res.status != 'cancelada' %}
+          <form method="POST" action="{{ url_for('cancelar_reserva', reserva_id=res.id) }}"
+                onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?')">
+            <button type="submit"
+                    style="font-size:11px;background:none;border:1px solid #c0392b;color:#c0392b;padding:4px 10px;border-radius:20px;cursor:pointer">
+              Cancelar reserva
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Danger zone -->
+  <div class="danger-zone">
+    <p>Esta ação é irreversível. Sua conta e todos os dados serão permanentemente excluídos.</p>
+    <form method="POST" action="{{ url_for('excluir_conta') }}" onsubmit="return confirm('Tem certeza? Esta ação não pode ser desfeita.')">
+      <button type="submit" class="btn-delete">🗑️ Excluir minha conta</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- MODAL EDITAR PERFIL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Editar Perfil</h3>
+      <button class="btn-close" onclick="closeModal()" type="button">✕</button>
     </div>
 
-    <a href="/dashboard" class="voltar">⬅ Voltar para a Dashboard</a>
+    <form method="POST" action="{{ url_for('editar_perfil') }}" enctype="multipart/form-data">
+      <div class="modal-body">
 
-</body>
-</html>
+        <!-- Foto de perfil -->
+        <div class="form-group" style="text-align:center;margin-bottom:20px">
+          <img src="{{ url_for('static', filename=usuario.foto_perfil) }}"
+               alt="Foto atual" id="previewFoto"
+               style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #113360;margin-bottom:8px"
+               onerror="this.src='https://i.pravatar.cc/90?u={{ usuario.id }}'">
+          <br>
+          <label for="foto_perfil" style="font-size:13px;color:#113360;cursor:pointer;text-decoration:underline">
+            📷 Alterar foto de perfil
+          </label>
+          <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*"
+                 style="display:none" onchange="previewFotoChange(this)">
+        </div>
+
+        <div class="form-group">
+          <label for="edit-nome">Nome Completo</label>
+          <input type="text" id="edit-nome" name="nome" class="form-control"
+                 value="{{ usuario.nome }}" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-username">Nome de Usuário</label>
+            <input type="text" id="edit-username" name="username" class="form-control"
+                   placeholder="@usuario" value="{{ usuario.username or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="edit-local">Localização</label>
+            <input type="text" id="edit-local" name="localizacao" class="form-control"
+                   placeholder="Cidade, Estado" value="{{ usuario.localizacao or '' }}">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-email">E-mail</label>
+            <input type="email" id="edit-email" name="email" class="form-control"
+                   value="{{ usuario.email }}" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-telefone">Telefone</label>
+            <input type="tel" id="edit-telefone" name="telefone" class="form-control"
+                   placeholder="(11) 99999-9999" value="{{ usuario.telefone or '' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-bio">Biografia</label>
+          <textarea id="edit-bio" name="bio" class="form-control"
+                    placeholder="Conte um pouco sobre você...">{{ usuario.bio or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="nova-senha">Nova Senha <span style="font-size:11px;color:#888">(deixe em branco para não alterar)</span></label>
+          <input type="password" id="nova-senha" name="nova_senha" class="form-control"
+                 placeholder="Digite nova senha ou deixe em branco">
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn-primary">💾 Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function openModal() {
+    document.getElementById('editModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function previewFotoChange(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => document.getElementById('previewFoto').src = e.target.result;
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+  document.getElementById('editModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('editModal')) closeModal();
+  });
+</script>
+{% endblock %}

@@ -1,51 +1,223 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StayCozy - Publicar Imóvel</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #fcfbe3; margin: 0; padding: 20px; }
-        .form-container { background-color: white; padding: 20px; border-radius: 10px; max-width: 500px; margin: 0 auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
-        .form-group input[type="text"], .form-group input[type="number"], .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-        .btn-enviar { background-color: #0b2240; color: #1abc9c; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; }
-        .voltar { display: block; text-align: center; margin-top: 15px; color: #555; text-decoration: none; }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}Publicar Imóvel{% endblock %}
 
-    <div class="form-container">
-        <h2>Anunciar Novo Imóvel 🦥</h2>
-        <hr><br>
+{% block content %}
+<main class="publish-page">
+  <h1>Anunciar Imóvel 🏡</h1>
+  <p class="page-sub">Preencha as informações abaixo para publicar seu imóvel na plataforma.</p>
 
-        <form action="/publicar" method="POST" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="titulo">Título do Imóvel/Hotel:</label>
-                <input type="text" id="titulo" name="titulo" required placeholder="Ex: Chalé Confortável na Lua">
-            </div>
-            <div class="form-group">
-                <label for="localizacao">Localização:</label>
-                <input type="text" id="localizacao" name="localizacao" required placeholder="Ex: Centro, Pacajús">
-            </div>
-            <div class="form-group">
-                <label for="imagem_url">Selecione a Foto (Arquivo Local):</label>
-                <input type="file" id="imagem_url" name="imagem_url" accept="image/*" required>
-            </div>
-            <div class="form-group">
-                <label for="descricao">Descrição Detalhada:</label>
-                <textarea id="descricao" name="descricao" rows="4" placeholder="Descreva o local..."></textarea>
-            </div>
-            <div class="form-group">
-                <label for="preco">Preço por Noite (R$):</label>
-                <input type="number" id="preco" name="preco" step="0.01" required placeholder="0.00">
-            </div>
-            <button type="submit" class="btn-enviar">Publicar Imóvel</button>
-        </form>
+  <form method="POST" action="{{ url_for('publicar') }}" enctype="multipart/form-data" id="publishForm">
 
-        <a href="/dashboard" class="voltar">Voltar para a Dashboard</a>
+    <!-- FOTOS -->
+    <div class="form-card">
+      <div class="form-card-title">📸 Fotos do Imóvel</div>
+
+      <div class="photo-upload-zone" id="dropZone" onclick="document.getElementById('photoInput').click()">
+        <input type="file" id="photoInput" name="fotos" accept="image/*" multiple style="display:none">
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-label"><strong>Clique para selecionar</strong> ou arraste as fotos aqui</div>
+        <div class="upload-hint">JPG, PNG, WEBP · até 10 fotos · máx. 10 MB cada</div>
+      </div>
+
+      <div class="photo-preview-grid" id="previewGrid"></div>
+      <p class="photo-count"><span id="photoCountNum">0</span> / 10 fotos adicionadas</p>
     </div>
 
-</body>
-</html>
+    <!-- INFORMAÇÕES BÁSICAS -->
+    <div class="form-card">
+      <div class="form-card-title">📋 Informações Básicas</div>
+
+      <div class="form-group">
+        <label for="titulo">Título do Imóvel *</label>
+        <input type="text" id="titulo" name="titulo" class="form-control"
+               placeholder="Ex: Chalé Aconchegante com Vista para o Mar" maxlength="150" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipo">Tipo de Imóvel</label>
+          <select id="tipo" name="tipo" class="form-control">
+            <option value="">Selecione…</option>
+            <option>Casa</option>
+            <option>Apartamento</option>
+            <option>Chalé</option>
+            <option>Hotel</option>
+            <option>Pousada</option>
+            <option>Sítio / Fazenda</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="localizacao">Localização *</label>
+          <input type="text" id="localizacao" name="localizacao" class="form-control"
+                 placeholder="Ex: Centro, Fortaleza — CE" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="descricao">Descrição *</label>
+        <textarea id="descricao" name="descricao" class="form-control"
+                  placeholder="Descreva o espaço, diferenciais, regras da casa..." required></textarea>
+      </div>
+    </div>
+
+    <!-- CAPACIDADE E PREÇO -->
+    <div class="form-card">
+      <div class="form-card-title">💰 Capacidade & Preço</div>
+
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="form-group">
+          <label for="hospedes">Hóspedes</label>
+          <input type="number" id="hospedes" name="hospedes" class="form-control"
+                 placeholder="Ex: 4" min="1" max="50">
+        </div>
+        <div class="form-group">
+          <label for="quartos">Quartos</label>
+          <input type="number" id="quartos" name="quartos" class="form-control"
+                 placeholder="Ex: 2" min="0" max="20">
+        </div>
+        <div class="form-group">
+          <label for="banheiros">Banheiros</label>
+          <input type="number" id="banheiros" name="banheiros" class="form-control"
+                 placeholder="Ex: 1" min="0" max="20">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="preco">Preço por Noite (R$) *</label>
+        <div class="price-input-wrap">
+          <span class="price-prefix">R$</span>
+          <input type="number" id="preco" name="preco" class="form-control"
+                 placeholder="0,00" min="0" step="0.01" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="form-card">
+      <div class="form-card-title">🔖 Status de Disponibilidade</div>
+      <div class="status-selector">
+        <label class="status-pill" data-status="available">
+          <input type="radio" name="status" value="available" checked>
+          <span class="status-dot"></span> Disponível
+        </label>
+        <label class="status-pill" data-status="rented">
+          <input type="radio" name="status" value="rented">
+          <span class="status-dot"></span> Alugado
+        </label>
+        <label class="status-pill" data-status="unavailable">
+          <input type="radio" name="status" value="unavailable">
+          <span class="status-dot"></span> Indisponível
+        </label>
+        <label class="status-pill" data-status="maintenance">
+          <input type="radio" name="status" value="maintenance">
+          <span class="status-dot"></span> Em Manutenção
+        </label>
+      </div>
+    </div>
+
+    <!-- COMODIDADES -->
+    <div class="form-card">
+      <div class="form-card-title">✨ Comodidades</div>
+      <div class="amenities-grid">
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Wi-Fi"> 📶 Wi-Fi</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Ar-condicionado"> ❄️ Ar-condicionado</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Estacionamento"> 🅿️ Estacionamento</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Piscina"> 🏊 Piscina</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Aceita Pets"> 🐾 Aceita Pets</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Cozinha completa"> 🍳 Cozinha completa</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Lareira"> 🔥 Lareira</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="TV"> 📺 TV</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Acessível"> ♿ Acessível</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Lavanderia"> 🧺 Lavanderia</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Cofre"> 🔒 Cofre</label>
+        <label class="amenity-check"><input type="checkbox" name="comodidades" value="Área externa"> 🌿 Área externa</label>
+      </div>
+    </div>
+
+    <!-- AÇÕES -->
+    <div class="publish-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn-ghost"
+         style="text-decoration:none;padding:10px 18px;border-radius:8px;border:1px solid #ccc;color:#555;font-size:14px;">← Voltar</a>
+      <button type="submit" class="btn-primary" id="submitBtn">🚀 Publicar Imóvel</button>
+    </div>
+
+  </form>
+</main>
+
+<div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const MAX = 10;
+  let selectedFiles = [];
+
+  const photoInput  = document.getElementById('photoInput');
+  const previewGrid = document.getElementById('previewGrid');
+  const countEl     = document.getElementById('photoCountNum');
+  const dropZone    = document.getElementById('dropZone');
+
+  photoInput.addEventListener('change', e => handleFiles(e.target.files));
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function handleFiles(list) {
+    const remaining = MAX - selectedFiles.length;
+    if (list.length > remaining) showToast('⚠️ Limite de ' + MAX + ' fotos atingido.');
+    Array.from(list).slice(0, remaining).forEach(f => {
+      if (!f.type.startsWith('image/')) return;
+      selectedFiles.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    render();
+    syncInputFiles();
+  }
+
+  function render() {
+    previewGrid.innerHTML = '';
+    countEl.textContent = selectedFiles.length;
+    selectedFiles.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'photo-thumb';
+      d.innerHTML = `<img src="${p.url}" alt="Foto ${i+1}">
+        ${i===0?'<span class="photo-thumb-badge">Capa</span>':''}
+        <button type="button" class="photo-thumb-remove" onclick="removePhoto(${i})">✕</button>`;
+      previewGrid.appendChild(d);
+    });
+  }
+
+  function removePhoto(i) {
+    URL.revokeObjectURL(selectedFiles[i].url);
+    selectedFiles.splice(i, 1);
+    render();
+    syncInputFiles();
+  }
+
+  function syncInputFiles() {
+    // Rebuild the file input with DataTransfer
+    const dt = new DataTransfer();
+    selectedFiles.forEach(p => dt.items.add(p.file));
+    photoInput.files = dt.files;
+  }
+
+  document.getElementById('publishForm').addEventListener('submit', function(e) {
+    const titulo = document.getElementById('titulo').value.trim();
+    const local  = document.getElementById('localizacao').value.trim();
+    const preco  = document.getElementById('preco').value;
+    if (!titulo) { e.preventDefault(); return showToast('⚠️ Preencha o título.'); }
+    if (!local)  { e.preventDefault(); return showToast('⚠️ Preencha a localização.'); }
+    if (!preco)  { e.preventDefault(); return showToast('⚠️ Informe o preço por noite.'); }
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+{% endblock %}

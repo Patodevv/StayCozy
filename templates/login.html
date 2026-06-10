@@ -1,36 +1,37 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StayCozy - Login</title>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="body">
 
-    <h2>Entrar no StayCozy 🦥</h2>
-    <p>Bem-vindo de volta!</p>
-    <hr>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
-    <form action="/login" method="POST">
-        
-        <div>
-            <label for="email">E-mail:</label><br>
-            <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com">
-        </div>
+<img src="{{ url_for('static', filename='img/overlay.png') }}" class="overlay" onerror="this.style.display='none'">
+<div class="login">
+    <a href="{{ url_for('dashboard') }}"> <p> << Retornar para a Página Inicial </p> </a>
+    <form class="formulario" method="POST" action="{{ url_for('login') }}">
+        <img src="{{ url_for('static', filename='img/logo_login.png') }}" alt="Logo StayCozy" onerror="this.outerHTML='<h2 style=\'color:#113360;margin-bottom:10px\'>StayCozy</h2>'">
+        <strong><legend style="font-size: 20px;">Faça Login</legend></strong>
         <br>
-
-        <div>
-            <label for="senha">Senha:</label><br>
-            <input type="password" id="senha" name="senha" required placeholder="Digite sua senha">
-        </div>
+        <input type="email" name="email" placeholder="E-mail" required class="campo">
+        <input type="password" name="senha" placeholder="Senha" required class="campo">
         <br>
-
-        <button type="submit">Entrar</button>
+        <button type="submit" class="button">Entrar</button>
+        <p>Ou realize o <a href="{{ url_for('cadastro') }}">cadastro.</a></p>
     </form>
-
-    <br>
-    <p>Não tem uma conta? <a href="/cadastro">Cadastre-se aqui</a></p>
-    <p><a href="/dashboard">Voltar para a Dashboard</a></p>
+</div>
 
 </body>
 </html>

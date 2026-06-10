@@ -1,51 +1,47 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StayCozy - Cadastro</title>
+    <title>Cadastro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="body">
 
-    <h2>Criar Conta no StayCozy 🦥</h2>
-    <p>Conforto para ficar.</p>
-    <hr>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
-    <form action="/cadastro" method="POST">
-        
-        <div>
-            <label for="nome">Nome Completo:</label><br>
-            <input type="text" id="nome" name="nome" required placeholder="Digite seu nome">
-        </div>
+<img src="{{ url_for('static', filename='img/overlay.png') }}" class="overlay" onerror="this.style.display='none'">
+<div class="login">
+    <a href="{{ url_for('dashboard') }}"> <p> << Retornar para a Página Inicial </p> </a>
+    <form class="formulario" method="POST" action="{{ url_for('cadastro') }}">
+        <img src="{{ url_for('static', filename='img/logo_login.png') }}" alt="Logo StayCozy" onerror="this.outerHTML='<h2 style=\'color:#113360;margin-bottom:10px\'>StayCozy</h2>'">
+        <strong><legend style="font-size: 20px;">Cadastre-se</legend></strong>
         <br>
-
-        <div>
-            <label for="email">E-mail:</label><br>
-            <input type="email" id="email" name="email" required placeholder="seuemail@exemplo.com">
+        <input type="text" name="nome" placeholder="Nome Completo" required class="campo">
+        <input type="text" name="telefone" placeholder="Telefone" class="campo">
+        <input type="email" name="email" placeholder="E-mail" required class="campo">
+        <input type="password" name="senha" placeholder="Senha" required class="campo">
+        <div style="margin: 10px 0; text-align:left;">
+            <label style="font-size:13px;color:#555">Tipo de conta:</label><br>
+            <label style="font-size:13px;margin-right:15px">
+                <input type="radio" name="tipo" value="cliente" checked> Cliente
+            </label>
+            <label style="font-size:13px">
+                <input type="radio" name="tipo" value="anfitriao"> Anfitrião
+            </label>
         </div>
-        <br>
-
-        <div>
-            <label for="senha">Senha:</label><br>
-            <input type="password" id="senha" name="senha" required placeholder="Crie uma senha segura">
-        </div>
-        <br>
-
-        <div>
-            <label for="tipo">Tipo de Perfil:</label><br>
-            <select id="tipo" name="tipo">
-                <option value="cliente">Quero Alugar (Cliente)</option>
-                <option value="anfitriao">Quero Anunciar (Anfitrião)</option>
-            </select>
-        </div>
-        <br>
-
-        <button type="submit">Cadastrar</button>
+        <button type="submit" class="button">Realizar Cadastro</button>
+        <p>Já tem uma conta? <a href="{{ url_for('login') }}">Faça Login.</a></p>
     </form>
-
-    <br>
-    <p>Já tem uma conta? <a href="/login">Faça login aqui</a></p>
-    <p><a href="/dashboard">Voltar para a Dashboard</a></p>
+</div>
 
 </body>
 </html>
